@@ -87,6 +87,9 @@ app.post('/api/auth', async (req, res) => {
 		const user = await dbService.getUserByUsername(nickname);
 
 		if (user) {
+			if (description) {
+				return res.status(409).json({ error: 'Пользователь с таким никнеймом уже существует' });
+			}
 			const isMatch = await bcrypt.compare(password, user.password);
 			if (isMatch) {
 				return res.json({ success: true, nickname });

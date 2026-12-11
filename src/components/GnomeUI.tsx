@@ -210,8 +210,7 @@ export const AuthModal: React.FC<{
 			const result = await login(nickname, password, needsDescription ? description : undefined);
 
 			if (result.requiresDescription) {
-				setNeedsDescription(true);
-				setError("Пользователь не найден. Пожалуйста, заполните описание для регистрации.");
+				setError("Такого пользователя в базе нет. Необходимо зарегистрироваться");
 			} else if (result.success) {
 				onSuccess();
 				onClose();
@@ -225,7 +224,7 @@ export const AuthModal: React.FC<{
 				<div className="gnome-window w-full max-w-md animate-in zoom-in duration-200">
 					<div className="gnome-header flex h-[44px] items-center justify-between px-4">
 						<div className="w-8" />
-						<span className="text-sm font-bold text-gray-600">{title}</span>
+						<span className="text-sm font-bold text-gray-600">{needsDescription ? "Регистрация" : title}</span>
 						<button
 							onClick={onClose}
 							className="flex w-8 justify-end text-gray-400 hover:text-gray-600"
@@ -246,7 +245,7 @@ export const AuthModal: React.FC<{
 									className="w-full px-3 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-ubuntu-orange outline-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
 									placeholder="Только буквы, без цифр в начале"
 									required
-									disabled={!!initialNickname || needsDescription}
+									disabled={!!initialNickname && !needsDescription}
 								/>
 							</div>
 							<div>
@@ -259,7 +258,6 @@ export const AuthModal: React.FC<{
 									onChange={(e) => setPassword(e.target.value)}
 									className="w-full px-3 py-1 border border-gray-300 rounded-md focus:ring-2 focus:ring-ubuntu-orange outline-none text-sm"
 									required
-									disabled={needsDescription}
 								/>
 							</div>
 
@@ -290,6 +288,17 @@ export const AuthModal: React.FC<{
 								className="w-full bg-ubuntu-orange text-white text-[12px] py-1.5 rounded-md hover:bg-[#ff632d] transition-colors shadow-md"
 							>
 								{needsDescription ? "Завершить регистрацию" : "Войти / Начать"}
+							</button>
+							<button
+								type="button"
+								onClick={() => {
+									setNeedsDescription(!needsDescription);
+									setDescription("");
+									setError("");
+								}}
+								className="block w-full text-center text-sm text-ubuntu-orange underline hover:text-[#ff632d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubuntu-orange"
+							>
+								{needsDescription ? "Вернуться ко входу" : "Регистрация"}
 							</button>
 						</form>
 					</div>

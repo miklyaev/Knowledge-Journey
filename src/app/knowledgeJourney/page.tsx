@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { TopBar, GnomeWindow } from "@/components/GnomeUI";
+import { TopBar, GnomeWindow, AuthModal } from "@/components/GnomeUI";
 import { useAuth } from "@/lib/AuthContext";
 import AIAssistant from "@/components/AIAssistant";
 import FinalReport from "@/components/FinalReport";
@@ -475,4 +475,38 @@ const KnowledgeJourney = () => {
 		</main >);
 };
 
-export default KnowledgeJourney;
+const ProtectedKnowledgeJourney = () => {
+	const { user } = useAuth();
+	const [isReady, setIsReady] = useState(false);
+	const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+	useEffect(() => {
+		setIsReady(true);
+	}, []);
+
+	if (!isReady) return null;
+	if (user) return <KnowledgeJourney />;
+
+	return (
+		<main className="h-screen w-screen overflow-hidden flex flex-col bg-[#e8e8e7]">
+			<TopBar />
+			<div className="flex-grow flex flex-col items-center justify-start p-4 mt-16 w-full max-w-7xl mx-auto">
+				<GnomeWindow title="Маршрут обучения" hideSidebar>
+					<div className="flex flex-col items-center justify-center py-12 px-4 text-gray-500">
+						<p className="text-lg font-medium text-center">Пожалуйста, авторизуйтесь для доступа к маршруту обучения</p>
+						<button
+							type="button"
+							onClick={() => setIsAuthOpen(true)}
+							className="mt-4 px-6 py-2 bg-ubuntu-orange text-white rounded-lg font-bold hover:bg-[#ff632d] transition-colors"
+						>
+							Войти
+						</button>
+					</div>
+				</GnomeWindow>
+			</div>
+			<AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onSuccess={() => setIsAuthOpen(false)} />
+		</main>
+	);
+};
+
+export default ProtectedKnowledgeJourney;
